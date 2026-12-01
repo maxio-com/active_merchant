@@ -1014,8 +1014,8 @@ module ActiveMerchant #:nodoc:
       def notify_hb(error, parameters)
         Honeybadger.notify(
           "Failed to submit CEDP (former level3) data",
-          error_message: error["message"],
-          parameters: parameters,
+          context: { stripe_error: error.slice("message", "param", "code", "request_log_url") },
+          parameters: parameters.slice(:amount, :amount_details, :payment_details),
           tags: "level3,cedp,stripe"
         )
       end

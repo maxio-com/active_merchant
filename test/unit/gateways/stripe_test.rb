@@ -394,6 +394,29 @@ class StripeTest < Test::Unit::TestCase
     assert response.test?
   end
 
+  def test_purchase_rejected_cedp_data_is_reported_and_retried_without_it
+    Object.const_set(:Honeybadger, Module.new)
+    notice = nil
+    Honeybadger.expects(:notify).with { |*args| notice = args }
+    @gateway.expects(:add_creditcard)
+    @gateway.expects(:ssl_request).with { |_, _, data, _| data.include?('amount_details') }.returns(failed_cedp_amount_details_response)
+    @gateway.expects(:ssl_request).with { |_, _, data, _| !data.include?('amount_details') }.returns(successful_purchase_response)
+
+    response = @gateway.purchase(@amount, @credit_card, @options.merge(
+      payment_type: 'credit_card',
+      payment_details: { order_reference: 'order1' },
+      amount_details: { line_items: [{ product_name: 'Plan', unit_cost: 500, quantity: 1 }] }
+    ))
+
+    assert_success response
+    message, options = notice
+    assert_equal 'Failed to submit CEDP (former level3) data', message
+    assert_equal({ 'message' => 'The total value of `amount_details` (500) does not match the `amount` (400).', 'param' => 'amount_details' }, options[:context][:stripe_error])
+    assert_equal [:amount, :amount_details, :payment_details], options[:parameters].keys
+  ensure
+    Object.send(:remove_const, :Honeybadger)
+  end
+
   def test_successful_purchase_with_payment_intents
     @gateway.expects(:add_creditcard)
     @gateway.expects(:ssl_request).with do |_, endpoint, _, _|
@@ -1863,6 +1886,18 @@ class StripeTest < Test::Unit::TestCase
             "reason": null
           }
         ]
+      }
+    }
+    RESPONSE
+  end
+
+  def failed_cedp_amount_details_response
+    <<-RESPONSE
+    {
+      "error": {
+        "message": "The total value of `amount_details` (500) does not match the `amount` (400).",
+        "param": "amount_details",
+        "type": "invalid_request_error"
       }
     }
     RESPONSE
