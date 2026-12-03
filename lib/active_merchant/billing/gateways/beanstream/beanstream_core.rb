@@ -1,8 +1,9 @@
 module ActiveMerchant #:nodoc:
   module Billing #:nodoc:
     module BeanstreamCore
-      RECURRING_URL = 'https://api.bam.shift4api.net/scripts/recurring_billing.asp'
-      SECURE_PROFILE_URL = 'https://api.bam.shift4api.net/scripts/payment_profile.asp'
+      BASE_URL = 'https://api.bam.shift4api.net/scripts'
+      RECURRING_URL = "#{BASE_URL}/recurring_billing.asp"
+      SECURE_PROFILE_URL = "#{BASE_URL}/payment_profile.asp"
 
       SP_SERVICE_VERSION = '1.1'
 
@@ -70,7 +71,7 @@ module ActiveMerchant #:nodoc:
 
         # The homepage URL of the gateway
         base.homepage_url = 'http://www.beanstream.com/'
-        base.live_url = 'https://api.bam.shift4api.net/scripts/process_transaction.asp'
+        base.live_url = "#{BASE_URL}/process_transaction.asp"
 
         # The name of the gateway
         base.display_name = 'Beanstream.com'
