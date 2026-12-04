@@ -26,6 +26,14 @@ class BeanstreamInteracTest < Test::Unit::TestCase
     assert_equal response.params["pageContents"], response.redirect
   end
   
+  def test_requests_are_sent_to_shift4_domain
+    @gateway.expects(:ssl_post)
+      .with('https://api.bam.shift4api.net/scripts/process_transaction.asp', anything)
+      .returns(successful_purchase_response)
+
+    @gateway.purchase(@amount, @options)
+  end
+
   def test_successful_confirmation
     @gateway.expects(:ssl_post).returns(successful_confirmation_response)
 

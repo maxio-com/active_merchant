@@ -220,6 +220,28 @@ class BeanstreamTest < Test::Unit::TestCase
     @gateway.purchase(@amount, @credit_card, @options)
   end
 
+  def test_requests_are_sent_to_shift4_domain
+    stub_comms(@gateway, :ssl_post) do
+      @gateway.purchase(@amount, @credit_card, @options)
+    end.check_request do |endpoint, _data|
+      assert_equal 'https://api.bam.shift4api.net/scripts/process_transaction.asp', endpoint
+    end.respond_with(successful_purchase_response)
+
+    stub_comms(@gateway, :ssl_post) do
+      @gateway.store(@credit_card, @options)
+    end.check_request do |endpoint, _data|
+      assert_equal 'https://api.bam.shift4api.net/scripts/payment_profile.asp', endpoint
+    end.respond_with(successful_purchase_response)
+
+    stub_comms(@gateway, :ssl_post) do
+      assert_deprecation_warning(Gateway::RECURRING_DEPRECATION_MESSAGE) do
+        @gateway.cancel_recurring(account_id: '1')
+      end
+    end.check_request do |endpoint, _data|
+      assert_equal 'https://api.bam.shift4api.net/scripts/recurring_billing.asp', endpoint
+    end.respond_with(successful_cancel_recurring_response)
+  end
+
   def test_includes_network_tokenization_fields
     response = stub_comms(@gateway, :ssl_request) do
       @gateway.purchase(@amount, @decrypted_credit_card, @options)
