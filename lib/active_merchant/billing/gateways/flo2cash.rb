@@ -160,7 +160,11 @@ module ActiveMerchant #:nodoc:
 
       def parse(body, action)
         response = {}
-        xml = REXML::Document.new(body)
+        xml = begin
+          REXML::Document.new(body)
+        rescue REXML::ParseException # empty or non-XML body
+          return response
+        end
         root = (REXML::XPath.first(xml, "//#{action}Response") || REXML::XPath.first(xml, "//detail"))
 
         root.elements.to_a.each do |node|

@@ -153,8 +153,11 @@ module ActiveMerchant #:nodoc:
       def parse(data)
         response = {}
 
-        xml = REXML::Document.new(data)
-        root = REXML::XPath.first(xml, "*")
+        root = begin
+          REXML::XPath.first(REXML::Document.new(data), "*")
+        rescue REXML::ParseException # plain-text errors such as "Missing parameter: UserId."
+          nil
+        end
 
         if root.nil?
           response[:message] = data.to_s.strip
