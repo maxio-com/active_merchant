@@ -233,12 +233,9 @@ module ActiveMerchant #:nodoc:
         end
       end
 
-      # The SOAP body carries the RStream reply as an escaped XML document with
-      # its own <?xml?> declaration, so parse the envelope first, then the reply.
       def parse(action, body)
         response = {}
-        result = REXML::Document.new(body).elements['//CreditTransactionResult']
-        hashify_xml!(result.text, response) if result
+        hashify_xml!(unescape_xml(body), response)
         response
       end
 
@@ -336,6 +333,10 @@ module ActiveMerchant #:nodoc:
 
       def escape_xml(xml)
         "\n<![CDATA[\n#{xml}\n]]>\n"
+      end
+
+      def unescape_xml(escaped_xml)
+        escaped_xml.gsub(/\&gt;/,'>').gsub(/\&lt;/,'<')
       end
     end
   end

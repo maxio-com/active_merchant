@@ -201,7 +201,7 @@ class IdealRabobankTest < Test::Unit::TestCase
 
   def successful_status_response
     <<-RESPONSE
-<?xml version='1.0' encoding='UTF-8'?>
+?xml version='1.0' encoding='UTF-8'?>
 <AcquirerStatusRes version='1.1.0' xmlns='http://www.idealdesk.com/Message'>
   <createDateTimeStamp>2007-07-02T10:03:18.000Z</createDateTimeStamp>
 <Acquirer>
@@ -224,7 +224,7 @@ class IdealRabobankTest < Test::Unit::TestCase
 
   def successful_status_response_with_missing_fields
     <<-RESPONSE
-<?xml version='1.0' encoding='UTF-8'?>
+?xml version='1.0' encoding='UTF-8'?>
 <AcquirerStatusRes version='1.1.0' xmlns='http://www.idealdesk.com/Message'>
   <createDateTimeStamp>2007-07-02T10:03:18.000Z</createDateTimeStamp>
 <Acquirer>
